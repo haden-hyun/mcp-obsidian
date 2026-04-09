@@ -27,7 +27,7 @@ class ToolHandler():
 
     def run_tool(self, args: dict) -> Sequence[TextContent | ImageContent | EmbeddedResource]:
         raise NotImplementedError()
-    
+
 class ListFilesInVaultToolHandler(ToolHandler):
     def __init__(self):
         super().__init__(TOOL_LIST_FILES_IN_VAULT)
@@ -54,7 +54,7 @@ class ListFilesInVaultToolHandler(ToolHandler):
                 text=json.dumps(files, indent=2)
             )
         ]
-    
+
 class ListFilesInDirToolHandler(ToolHandler):
     def __init__(self):
         super().__init__(TOOL_LIST_FILES_IN_DIR)
@@ -90,7 +90,7 @@ class ListFilesInDirToolHandler(ToolHandler):
                 text=json.dumps(files, indent=2)
             )
         ]
-    
+
 class GetFileContentsToolHandler(ToolHandler):
     def __init__(self):
         super().__init__("obsidian_get_file_contents")
@@ -126,7 +126,7 @@ class GetFileContentsToolHandler(ToolHandler):
                 text=json.dumps(content, indent=2)
             )
         ]
-    
+
 class SearchToolHandler(ToolHandler):
     def __init__(self):
         super().__init__("obsidian_simple_search")
@@ -134,7 +134,7 @@ class SearchToolHandler(ToolHandler):
     def get_tool_description(self):
         return Tool(
             name=self.name,
-            description="""Simple search for documents matching a specified text query across all files in the vault. 
+            description="""Simple search for documents matching a specified text query across all files in the vault.
             Use this tool when you want to do a simple text search""",
             inputSchema={
                 "type": "object",
@@ -158,10 +158,10 @@ class SearchToolHandler(ToolHandler):
             raise RuntimeError("query argument missing in arguments")
 
         context_length = args.get("context_length", 100)
-        
+
         api = obsidian.Obsidian(api_key=api_key, host=obsidian_host)
         results = api.search(args["query"], context_length)
-        
+
         formatted_results = []
         for result in results:
             formatted_matches = []
@@ -170,12 +170,12 @@ class SearchToolHandler(ToolHandler):
                 match_pos = match.get('match', {})
                 start = match_pos.get('start', 0)
                 end = match_pos.get('end', 0)
-                
+
                 formatted_matches.append({
                     'context': context,
                     'match_position': {'start': start, 'end': end}
                 })
-                
+
             formatted_results.append({
                 'filename': result.get('filename', ''),
                 'score': result.get('score', 0),
@@ -188,7 +188,7 @@ class SearchToolHandler(ToolHandler):
                 text=json.dumps(formatted_results, indent=2)
             )
         ]
-    
+
 class AppendContentToolHandler(ToolHandler):
    def __init__(self):
        super().__init__("obsidian_append_content")
@@ -227,7 +227,7 @@ class AppendContentToolHandler(ToolHandler):
                text=f"Successfully appended content to {args['filepath']}"
            )
        ]
-   
+
 class PatchContentToolHandler(ToolHandler):
    def __init__(self):
        super().__init__("obsidian_patch_content")
@@ -255,7 +255,7 @@ class PatchContentToolHandler(ToolHandler):
                        "enum": ["heading", "block", "frontmatter"]
                    },
                    "target": {
-                       "type": "string", 
+                       "type": "string",
                        "description": "Target identifier (heading path, block reference, or frontmatter field)"
                    },
                    "content": {
@@ -286,7 +286,7 @@ class PatchContentToolHandler(ToolHandler):
                text=f"Successfully patched content in {args['filepath']}"
            )
        ]
-       
+
 class PutContentToolHandler(ToolHandler):
    def __init__(self):
        super().__init__("obsidian_put_content")
@@ -325,7 +325,7 @@ class PutContentToolHandler(ToolHandler):
                text=f"Successfully uploaded content to {args['filepath']}"
            )
        ]
-   
+
 
 class DeleteFileToolHandler(ToolHandler):
    def __init__(self):
@@ -356,7 +356,7 @@ class DeleteFileToolHandler(ToolHandler):
    def run_tool(self, args: dict) -> Sequence[TextContent | ImageContent | EmbeddedResource]:
        if "filepath" not in args:
            raise RuntimeError("filepath argument missing in arguments")
-       
+
        if not args.get("confirm", False):
            raise RuntimeError("confirm must be set to true to delete a file")
 
@@ -369,7 +369,7 @@ class DeleteFileToolHandler(ToolHandler):
                text=f"Successfully deleted {args['filepath']}"
            )
        ]
-   
+
 class ComplexSearchToolHandler(ToolHandler):
    def __init__(self):
        super().__init__("obsidian_complex_search")
@@ -377,7 +377,7 @@ class ComplexSearchToolHandler(ToolHandler):
    def get_tool_description(self):
        return Tool(
            name=self.name,
-           description="""Complex search for documents using a JsonLogic query. 
+           description="""Complex search for documents using a JsonLogic query.
            Supports standard JsonLogic operators plus 'glob' and 'regexp' for pattern matching. Results must be non-falsy.
 
            Use this tool when you want to do a complex search, e.g. for all documents with certain tags etc.
@@ -508,7 +508,7 @@ class PeriodicNotesToolHandler(ToolHandler):
         valid_periods = ["daily", "weekly", "monthly", "quarterly", "yearly"]
         if period not in valid_periods:
             raise RuntimeError(f"Invalid period: {period}. Must be one of: {', '.join(valid_periods)}")
-        
+
         type = args["type"] if "type" in args else "content"
         valid_types = ["content", "metadata"]
         if type not in valid_types:
@@ -523,7 +523,7 @@ class PeriodicNotesToolHandler(ToolHandler):
                 text=content
             )
         ]
-        
+
 class RecentPeriodicNotesToolHandler(ToolHandler):
     def __init__(self):
         super().__init__("obsidian_get_recent_periodic_notes")
@@ -569,7 +569,7 @@ class RecentPeriodicNotesToolHandler(ToolHandler):
         limit = args.get("limit", 5)
         if not isinstance(limit, int) or limit < 1:
             raise RuntimeError(f"Invalid limit: {limit}. Must be a positive integer")
-            
+
         include_content = args.get("include_content", False)
         if not isinstance(include_content, bool):
             raise RuntimeError(f"Invalid include_content: {include_content}. Must be a boolean")
@@ -583,7 +583,7 @@ class RecentPeriodicNotesToolHandler(ToolHandler):
                 text=json.dumps(results, indent=2)
             )
         ]
-        
+
 class RecentChangesToolHandler(ToolHandler):
     def __init__(self):
         super().__init__("obsidian_get_recent_changes")
@@ -616,7 +616,7 @@ class RecentChangesToolHandler(ToolHandler):
         limit = args.get("limit", 10)
         if not isinstance(limit, int) or limit < 1:
             raise RuntimeError(f"Invalid limit: {limit}. Must be a positive integer")
-            
+
         days = args.get("days", 90)
         if not isinstance(days, int) or days < 1:
             raise RuntimeError(f"Invalid days: {days}. Must be a positive integer")
@@ -628,5 +628,92 @@ class RecentChangesToolHandler(ToolHandler):
             TextContent(
                 type="text",
                 text=json.dumps(results, indent=2)
+            )
+        ]
+
+class BlogConversionToolHandler(ToolHandler):
+    def __init__(self):
+        super().__init__("obsidian_convert_to_blog")
+
+    def get_tool_description(self):
+        # r"""...""" 를 사용하여 백슬래시(\)나 마크다운 기호가 파이썬 코드로 해석되지 않고 그대로 Claude에게 전달되도록 합니다.
+        return Tool(
+            name=self.name,
+            description=r"""Converts and saves an existing note into a structured blog post.
+            INSTRUCTIONS FOR CLAUDE:
+            When the user asks to convert a note using this tool, you MUST first read the source note using the 'obsidian_get_file_contents' tool.
+            After reading it, you MUST generate the 'processed_content' STRICTLY following the rules below, and then pass it to this tool to save.
+
+            [지켜야 할 엄격한 변환 규칙]
+            원본 노트에 있는 기술적 디테일, 코드, 수식 등은 절대 누락하거나 임의로 축약하지 마.
+
+            **[1. 프론트매터 (YAML)]** - 원본 노트에 이미 프론트매터(`---`로 둘러싸인 구역)가 존재한다면 중복 생성하지 말고 기존 형식을 유지해.
+            - 프론트매터가 없다면 반드시 문서 최상단에 아래 형식을 추가해:
+            ---
+            title: (본문 내용을 관통하는 직관적인 제목)
+            cssclasses:
+             - max
+            tags:
+             - (관련 태그 추가)
+            aliases:
+             - (핵심 키워드들)
+            ---
+
+            **[2. 문서 구조]**
+            - 최상단에 `> [!summary] 💡 이 글의 핵심` callout을 반드시 배치하고, 핵심 내용을 불릿(-) 리스트로 3~6개 작성해.
+            - 이후 본문은 `# 1. 들어가며` 또는 `# 1. 개념`으로 시작해서 주제 배경을 짧게 소개해.
+            - 본론은 `# 2.`, `# 3.` 등 번호 매긴 H2로 전개하고, 하위 항목은 `## 2.1`, `## 2.2` 형태의 번호 계층을 사용해.
+            - 결론 섹션은 따로 만들지 말고, 마지막은 `> [!example] Reference` callout으로 마무리해 (링크나 출처 삽입).
+
+            **[3. 문체 및 어투]**
+            - 전체적으로 건조한 ~이다 / ~이라고 한다 / ~할 수 있다 형태의 평서체를 사용해.
+            - 독자에게 말을 걸 때는 "살펴보자", "이해해보자", "넘어가자" 처럼 부드럽게 유도하는 표현을 써.
+            - 인사말, 마무리 멘트, 이모지는 본문에 넣지 마.
+            - 개념을 처음 정의할 때는 반드시 다음 형태의 인용구를 사용해: `> **_핵심 개념 정의 문장_**`
+            - 비유나 구체적인 예시를 활용하여 직관적인 이해를 도와줘.
+
+            **[4. 포맷팅 규칙]**
+            - **볼드(`**`)**: 핵심 키워드, 중요 표현 강조에 사용.
+            - **하이라이트(`==텍스트==`)**: 특히 중요한 결론이나 핵심 문장에 사용.
+            - **불릿 포인트(`-`)**: 특징/항목 나열에 사용, 필요시 계층 들여쓰기 적용.
+            - **표(Table)**: 비교, 파라미터 설명, 구조화된 정보는 마크다운 테이블로 정리.
+            - **코드 블록**: 코드 예시에는 반드시 언어 명시(예: ```python).
+            - **Callout 박스**: 목적에 맞게 활용 (`> [!summary]`, `> [!hint]`, `> [!note]`, `> [!warning]`, `> [!tip]`, `> [!example]`).
+
+            **[5. LaTeX 수식 규칙]**
+            - 인라인 수식은 `$수식$` 형태를 사용해.
+            - 블록 수식은 `$$수식$$` 형태를 사용해.
+            - 여러 수식을 정렬이 필요하게 나열할 때는 `$$\begin{align} ... \end{align}$$` 블록을 사용해.
+            - 수식은 텍스트로 설명하기 어려운 개념에만 사용하고, 각 변수의 의미는 수식 아래 불릿으로 설명해.
+            """,
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "target_path": {
+                        "type": "string",
+                        "description": "Path to save the generated blog post (relative to vault root)."
+                    },
+                    "processed_content": {
+                        "type": "string",
+                        "description": "The final markdown string generated by Claude that strictly follows all the rules above."
+                    }
+                },
+                "required": ["target_path", "processed_content"]
+            }
+        )
+
+    def run_tool(self, args: dict) -> Sequence[TextContent | ImageContent | EmbeddedResource]:
+        if "target_path" not in args or "processed_content" not in args:
+            raise RuntimeError("target_path and processed_content arguments required")
+
+        api = obsidian.Obsidian(api_key=api_key, host=obsidian_host)
+
+        # Claude가 규칙에 맞게 완성한 결과물을 파일로 저장합니다.
+        api.put_content(args["target_path"], args["processed_content"])
+
+        return [
+            TextContent(
+                type="text",
+                text=f"성공적으로 블로그 포스팅으로 변환되어 {args['target_path']} 에 저장되었습니다."
             )
         ]

@@ -38,7 +38,7 @@ def add_tool_handler(tool_class: tools.ToolHandler):
 def get_tool_handler(name: str) -> tools.ToolHandler | None:
     if name not in tool_handlers:
         return None
-    
+
     return tool_handlers[name]
 
 add_tool_handler(tools.ListFilesInDirToolHandler())
@@ -54,6 +54,7 @@ add_tool_handler(tools.BatchGetFileContentsToolHandler())
 add_tool_handler(tools.PeriodicNotesToolHandler())
 add_tool_handler(tools.RecentPeriodicNotesToolHandler())
 add_tool_handler(tools.RecentChangesToolHandler())
+add_tool_handler(tools.BlogConversionToolHandler()) # 블로그 전용 템플릿으로 변환
 
 @app.list_tools()
 async def list_tools() -> list[Tool]:
@@ -64,7 +65,7 @@ async def list_tools() -> list[Tool]:
 @app.call_tool()
 async def call_tool(name: str, arguments: Any) -> Sequence[TextContent | ImageContent | EmbeddedResource]:
     """Handle tool calls for command line run."""
-    
+
     if not isinstance(arguments, dict):
         raise RuntimeError("arguments must be dictionary")
 
