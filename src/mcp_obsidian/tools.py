@@ -637,128 +637,128 @@ class RecentChangesToolHandler(ToolHandler):
         return [TextContent(type="text", text=json.dumps(results, indent=2))]
 
 
-class BlogConversionToolHandler(ToolHandler):
-    def __init__(self):
-        super().__init__("obsidian_convert_to_blog")
+# class BlogConversionToolHandler(ToolHandler):
+#     def __init__(self):
+#         super().__init__("obsidian_convert_to_blog")
 
-    def get_tool_description(self):
-        # r"""...""" 를 사용하여 백슬래시(\)나 마크다운 기호가 파이썬 코드로 해석되지 않고 그대로 Claude에게 전달되도록 합니다.
-        return Tool(
-            name=self.name,
-            description=r"""Converts and saves an existing note into a structured blog post.
-            INSTRUCTIONS FOR CLAUDE:
-            When the user asks to convert a note using this tool, you MUST first read the source note using the 'obsidian_get_file_contents' tool.
-            After reading it, you MUST generate the 'processed_content' STRICTLY following the rules below, and then pass it to this tool to save.
+#     def get_tool_description(self):
+#         # r"""...""" 를 사용하여 백슬래시(\)나 마크다운 기호가 파이썬 코드로 해석되지 않고 그대로 Claude에게 전달되도록 합니다.
+#         return Tool(
+#             name=self.name,
+#             description=r"""Converts and saves an existing note into a structured blog post.
+#             INSTRUCTIONS FOR CLAUDE:
+#             When the user asks to convert a note using this tool, you MUST first read the source note using the 'obsidian_get_file_contents' tool.
+#             After reading it, you MUST generate the 'processed_content' STRICTLY following the rules below, and then pass it to this tool to save.
 
-            ---
-            **[중요]**
-            - 원본 파일은 절대 수정하지 않는다.
-            - 변환된 파일은 항상 `00. Blog/02. Silver/` 아래에 저장한다.
-            - 변경된 파일명을 사용한다.
+#             ---
+#             **[중요]**
+#             - 원본 파일은 절대 수정하지 않는다.
+#             - 변환된 파일은 항상 `00. Blog/02. Silver/` 아래에 저장한다.
+#             - 변경된 파일명을 사용한다.
 
-            ---
+#             ---
 
-            **[변환 규칙]**
-            - 이 작업은 요약이 아니라 구조화다. 원본의 핵심 내용, 코드, 수식, 이미지, 링크는 빠짐없이 유지한다.
-            - 단, 반복되는 표현, 불필요한 나열, 장황한 구어체는 간결하게 다듬는다. 내용의 삭제가 아니라 표현의 압축이다.
-            - 추가 설명, 보충 내용, AI의 의견은 일절 넣지 않는다.
-            - 원본에 없는 개념이나 사실은 한 줄도 생성하지 않는다.
-            - 원본 구조가 이미 아래 [문서 구조]와 동일하면 구조를 변경하지 않고 포맷만 정리한다.
+#             **[변환 규칙]**
+#             - 이 작업은 요약이 아니라 구조화다. 원본의 핵심 내용, 코드, 수식, 이미지, 링크는 빠짐없이 유지한다.
+#             - 단, 반복되는 표현, 불필요한 나열, 장황한 구어체는 간결하게 다듬는다. 내용의 삭제가 아니라 표현의 압축이다.
+#             - 추가 설명, 보충 내용, AI의 의견은 일절 넣지 않는다.
+#             - 원본에 없는 개념이나 사실은 한 줄도 생성하지 않는다.
+#             - 원본 구조가 이미 아래 [문서 구조]와 동일하면 구조를 변경하지 않고 포맷만 정리한다.
 
-            ---
+#             ---
 
-            **[프론트매터]**
-            원본에 프론트매터가 있으면 형식을 유지하되, 없는 필드만 아래 기준으로 보충한다.
-            원본에 없으면 아래 형식을 추가한다.
+#             **[프론트매터]**
+#             원본에 프론트매터가 있으면 형식을 유지하되, 없는 필드만 아래 기준으로 보충한다.
+#             원본에 없으면 아래 형식을 추가한다.
 
-            ---
-            title: (본문 내용을 관통하는 직관적인 제목)
-            cssclasses:
-            - max
-            tags:
-            - (주제 관련 태그, 예: python/기초, airflow/operator)
-            aliases:
-            - (핵심 키워드)
-            ---
+#             ---
+#             title: (본문 내용을 관통하는 직관적인 제목)
+#             cssclasses:
+#             - max
+#             tags:
+#             - (주제 관련 태그, 예: python/기초, airflow/operator)
+#             aliases:
+#             - (핵심 키워드)
+#             ---
 
-            ---
+#             ---
 
-            **[문서 구조]**
-            1. 프론트매터
-            2. 최상단 요약 callout:
-            > [!summary] 이 글의 핵심
-            > - 핵심 내용 3~6개 불릿
+#             **[문서 구조]**
+#             1. 프론트매터
+#             2. 최상단 요약 callout:
+#             > [!summary] 이 글의 핵심
+#             > - 핵심 내용 3~6개 불릿
 
-            3. 본문: `# 1.` 로 시작하여 `# 2.`, `# 3.` 순으로 번호 매긴 H1 헤딩 전개
-            - 하위 항목은 `## 1.1`, `## 1.2` 형태 사용
-            4. 마지막: `> [!example] 참고사이트` callout으로 마무리 (원본 링크/출처 유지)
+#             3. 본문: `# 1.` 로 시작하여 `# 2.`, `# 3.` 순으로 번호 매긴 H1 헤딩 전개
+#             - 하위 항목은 `## 1.1`, `## 1.2` 형태 사용
+#             4. 마지막: `> [!example] 참고사이트` callout으로 마무리 (원본 링크/출처 유지)
 
-            ---
+#             ---
 
-            **[문체]**
-            - 건조한 평서체: ~이다 / ~이라고 한다 / ~할 수 있다
-            - 개념 첫 정의 시 반드시 인용구 형태 사용:
-            > **_핵심 개념 정의 문장_**
-            - 인사말, 마무리 멘트, 이모지는 본문 어디에도 넣지 않는다.
+#             **[문체]**
+#             - 건조한 평서체: ~이다 / ~이라고 한다 / ~할 수 있다
+#             - 개념 첫 정의 시 반드시 인용구 형태 사용:
+#             > **_핵심 개념 정의 문장_**
+#             - 인사말, 마무리 멘트, 이모지는 본문 어디에도 넣지 않는다.
 
-            ---
+#             ---
 
-            **[포맷 규칙]**
-            - 이미지 및 링크 절대 유지: `[[...]]`, `![[...]]`, `![](...)`, `<img src="...">` 는 원본 코드 그대로 유지한다. 절대 삭제하거나 다른 텍스트로 대체하지 않는다.
-            - 볼드(`**`): 핵심 키워드, 중요 표현 강조
-            - 하이라이트(`==텍스트==`): 특히 중요한 결론이나 핵심 문장
-            - 불릿(`-`): 특징/항목 나열, 필요 시 계층 들여쓰기
-            - 표(Table): 비교, 파라미터 설명, 구조화된 정보
-            - 코드 블록: 반드시 언어 명시 (예: ```python)
-            - 10줄 넘는 코드 블록은 아래 toggle 형식으로 감싼다:
-            <details>
-            <summary>코드 보기</summary>
+#             **[포맷 규칙]**
+#             - 이미지 및 링크 절대 유지: `[[...]]`, `![[...]]`, `![](...)`, `<img src="...">` 는 원본 코드 그대로 유지한다. 절대 삭제하거나 다른 텍스트로 대체하지 않는다.
+#             - 볼드(`**`): 핵심 키워드, 중요 표현 강조
+#             - 하이라이트(`==텍스트==`): 특히 중요한 결론이나 핵심 문장
+#             - 불릿(`-`): 특징/항목 나열, 필요 시 계층 들여쓰기
+#             - 표(Table): 비교, 파라미터 설명, 구조화된 정보
+#             - 코드 블록: 반드시 언어 명시 (예: ```python)
+#             - 10줄 넘는 코드 블록은 아래 toggle 형식으로 감싼다:
+#             <details>
+#             <summary>코드 보기</summary>
 
-            ```python
-            (코드 내용)
-            ```
+#             ```python
+#             (코드 내용)
+#             ```
 
-            </details>
-            - Callout 박스: `[!summary]`, `[!hint]`, `[!note]`, `[!warning]`, `[!tip]`, `[!example]`, `[!question]`, `[!done]`
+#             </details>
+#             - Callout 박스: `[!summary]`, `[!hint]`, `[!note]`, `[!warning]`, `[!tip]`, `[!example]`, `[!question]`, `[!done]`
 
-            ---
+#             ---
 
-            **[LaTeX 수식 규칙]**
-            - 인라인 수식: `$수식$`
-            - 블록 수식: `$$수식$$`
-            - 정렬이 필요한 수식 나열: `$$\begin{align*} … \end{align*}$$`
-            - 각 변수의 의미는 수식 아래 불릿으로 설명한다.
-            """,
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "target_path": {
-                        "type": "string",
-                        "description": "Path to save the generated blog post (relative to vault root).",
-                    },
-                    "processed_content": {
-                        "type": "string",
-                        "description": "The final markdown string generated by Claude that strictly follows all the rules above.",
-                    },
-                },
-                "required": ["target_path", "processed_content"],
-            },
-        )
+#             **[LaTeX 수식 규칙]**
+#             - 인라인 수식: `$수식$`
+#             - 블록 수식: `$$수식$$`
+#             - 정렬이 필요한 수식 나열: `$$\begin{align*} … \end{align*}$$`
+#             - 각 변수의 의미는 수식 아래 불릿으로 설명한다.
+#             """,
+#             inputSchema={
+#                 "type": "object",
+#                 "properties": {
+#                     "target_path": {
+#                         "type": "string",
+#                         "description": "Path to save the generated blog post (relative to vault root).",
+#                     },
+#                     "processed_content": {
+#                         "type": "string",
+#                         "description": "The final markdown string generated by Claude that strictly follows all the rules above.",
+#                     },
+#                 },
+#                 "required": ["target_path", "processed_content"],
+#             },
+#         )
 
-    def run_tool(
-        self, args: dict
-    ) -> Sequence[TextContent | ImageContent | EmbeddedResource]:
-        if "target_path" not in args or "processed_content" not in args:
-            raise RuntimeError("target_path and processed_content arguments required")
+#     def run_tool(
+#         self, args: dict
+#     ) -> Sequence[TextContent | ImageContent | EmbeddedResource]:
+#         if "target_path" not in args or "processed_content" not in args:
+#             raise RuntimeError("target_path and processed_content arguments required")
 
-        api = obsidian.Obsidian(api_key=api_key, host=obsidian_host)
+#         api = obsidian.Obsidian(api_key=api_key, host=obsidian_host)
 
-        # Claude가 규칙에 맞게 완성한 결과물을 파일로 저장합니다.
-        api.put_content(args["target_path"], args["processed_content"])
+#         # Claude가 규칙에 맞게 완성한 결과물을 파일로 저장합니다.
+#         api.put_content(args["target_path"], args["processed_content"])
 
-        return [
-            TextContent(
-                type="text",
-                text=f"성공적으로 블로그 포스팅으로 변환되어 {args['target_path']} 에 저장되었습니다.",
-            )
-        ]
+#         return [
+#             TextContent(
+#                 type="text",
+#                 text=f"성공적으로 블로그 포스팅으로 변환되어 {args['target_path']} 에 저장되었습니다.",
+#             )
+#         ]
